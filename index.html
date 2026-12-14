@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to solve a system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#15181f;--ink2:#4a5160;--line:#dfe2e8;--val:#0b5fc4;--expo:#c2410c;--base:#7b3fae;--ok:#0f7b5f;--focus:#0b5fc4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f7f8fa;color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.06em;white-space:nowrap}
+.m i,i{font-style:italic}
+h1,h2,h3{font-family:"STIX Two Text",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+p{margin:.4em 0 .8em}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header.pg{background:linear-gradient(120deg,#1c1f26,#2b3550);color:#fff;padding:18px max(3vw,16px)}
+header.pg h1{font-size:25px}header.pg p{margin:5px 0 0;font-size:14px;color:#b9c0cf}
+main{max-width:980px;margin:0 auto;padding:20px max(3vw,16px) 60px}
+.lead{font-size:16.5px;color:var(--ink2);max-width:72ch;margin:0 0 16px}
+@media print{.tctl,.tpick{display:none!important}}
+</style></head>
+<body>
+<header class="pg"><h1>How to solve a system</h1>
+<p>Algebra 1 &middot; two worked examples, one step at a time</p></header>
+<main>
+<p class="lead">Two systems, solved all the way through. Pick a method, then press <b>Play</b> to watch it happen, or use <b>Next</b> to go at your own speed. The purple box under each step tells you <i>why</i> that move was the sensible one.</p>
+<div id="teachHost"></div>
+</main>
+<script>
+/* ===== How to solve a system: the work stacks up, notes beside each line ===== */
+function TX(s){return '<span class="tx">'+s+'</span>';}
+function TY(s){return '<span class="ty">'+s+'</span>';}
+
+var TEACH=[
+{id:"read", name:"Reading the problem", lead:"Every money problem in this unit has the <b>same shape</b>. Find the shape and the equations write themselves.",
+ sys:"&ldquo;A drawer holds 9 bills, all twenties and fives. Together they are worth $90.&rdquo;",
+ lines:[
+ {eq:["two kinds: "+TX("$20 bills")+" and "+TY("$5 bills")],
+  say:"First, find the <b>two kinds of thing</b> being counted. There are always exactly two.",
+  why:"If you cannot name two kinds, you do not have a system yet &mdash; you have a one-step problem."},
+ {eq:[TX("<i>x</i>")+" = how many $20 bills", TY("<i>y</i>")+" = how many $5 bills"],
+  say:"Give each kind a letter. Write <b>how many</b>, not just the name.",
+  why:"The commonest mistake all year: letting "+TX("<i>x</i>")+" mean &ldquo;twenties.&rdquo; "+TX("<i>x</i>")+" is a <b>number</b> &mdash; the number of them."},
+ {eq:[TX("<i>x</i>")+" + "+TY("<i>y</i>")+' = <span class="inn">9</span>'],
+  say:"Find the sentence that <b>counts</b>: &ldquo;holds <b>9 bills</b>.&rdquo; Every bill is one kind or the other, so the two counts add to 9.",
+  why:"On a counting line nothing multiplies the letters. Both front numbers are 1, because you are just counting heads."},
+ {eq:['<span class="inn">20</span>'+TX("<i>x</i>")+' + <span class="inn">5</span>'+TY("<i>y</i>")],
+  say:"Now the money. One $20 bill is worth 20, so "+TX("<i>x</i>")+" of them are worth 20"+TX("<i>x</i>")+". One $5 bill is worth 5, so "+TY("<i>y</i>")+" of them are worth 5"+TY("<i>y</i>")+".",
+  why:"<b>Price &times; how many, for each kind.</b> This is the step people skip. Ask it out loud: what is ONE worth? what are "+TX("<i>x</i>")+" worth?"},
+ {eq:["20"+TX("<i>x</i>")+" + 5"+TY("<i>y</i>")+' = <span class="inn">90</span>'],
+  say:"Find the sentence with the <b>total money</b>: &ldquo;worth <b>$90</b>.&rdquo;",
+  why:"Two different totals in the story means two different equations. One total counts things, the other counts dollars."},
+ {eq:['<span class="hl">'+TX("<i>x</i>")+" + "+TY("<i>y</i>")+" = 9</span>", '<span class="hl">20'+TX("<i>x</i>")+" + 5"+TY("<i>y</i>")+" = 90</span>"],
+  say:"That is the system: one line that <b>counts</b>, one line that <b>values</b>.",
+  why:"You have not solved anything yet &mdash; and you were not asked to. Writing the system is its own skill."}],
+ extra:'<div class="tsum"><h3>The same shape, every time</h3>'
+ +'<p class="aside" style="margin-top:-2px">Three different stories. Look how little actually changes.</p>'
+ +'<table class="trep"><thead><tr><th>the story says&hellip;</th><th>counting line</th><th>value line</th></tr></thead><tbody>'
+ +'<tr><td><b>9 bills</b>, twenties and fives, worth <b>$90</b></td><td class="m"><i>x</i> + <i>y</i> = 9</td><td class="m">20<i>x</i> + 5<i>y</i> = 90</td></tr>'
+ +'<tr><td><b>20 coins</b>, quarters and dimes, worth <b>$3.80</b></td><td class="m"><i>x</i> + <i>y</i> = 20</td><td class="m">0.25<i>x</i> + 0.10<i>y</i> = 3.80</td></tr>'
+ +'<tr><td><b>15 tickets</b>, adult $11 and student $6, took <b>$130</b></td><td class="m"><i>x</i> + <i>y</i> = 15</td><td class="m">11<i>x</i> + 6<i>y</i> = 130</td></tr>'
+ +'<tr><td><b>18 items</b>, hot dogs $4 and drinks $2, made <b>$56</b></td><td class="m"><i>x</i> + <i>y</i> = 18</td><td class="m">4<i>x</i> + 2<i>y</i> = 56</td></tr>'
+ +'</tbody></table>'
+ +'<div class="tfin"><b>Words that tell you which line you are writing.</b><br>'
+ +'<b>Counting line</b> &mdash; <i>how many, in all, altogether, total number of, bills, coins, tickets, items, people</i>.<br>'
+ +'<b>Value line</b> &mdash; <i>worth, costs, spent, paid, raised, collected, took in, total value</i>, and any amount with a <b>$</b> on it.</div></div>'},
+
+{id:"sub", name:"Substitution", lead:"Use it when a letter has a <b>1</b> in front of it.",
+ sys:"<i>x</i> + <i>y</i> = 11 &nbsp;and&nbsp; 20<i>x</i> + 5<i>y</i> = 100",
+ lines:[
+ {eq:[TX("<i>x</i>")+" + "+'<span class="hl">'+TY("<i>y</i>")+"</span> = 11", "20"+TX("<i>x</i>")+" + 5"+TY("<i>y</i>")+" = 100"],
+  say:"The system we were given. Two facts, both true at the same time.",
+  why:"Before anything else, look at what sits in front of each letter. That "+TY("<i>y</i>")+" has nothing in front of it &mdash; an invisible <b>1</b>."},
+ {eq:[TY("<i>y</i>")+' = 11 &minus; <span class="inn">'+TX("<i>x</i>")+"</span>"],
+  say:"Rearrange the top line. "+TX("<i>x</i>")+" moves across the equals sign and changes sign on the way.",
+  why:"<b>This is why substitution is the quick road here.</b> The 1 in front meant no dividing, so no fractions appeared."},
+ {eq:["20"+TX("<i>x</i>")+' + 5<span class="inn">(11 &minus; '+TX("<i>x</i>")+")</span> = 100"],
+  say:"Take the bottom line and put <b>(11 &minus; "+TX("<i>x</i>")+")</b> wherever "+TY("<i>y</i>")+" appeared.",
+  why:"That swap is the whole method. The line now holds only "+TX("<i>x</i>")+", and one unknown can be solved."},
+ {eq:["20"+TX("<i>x</i>")+' + <span class="inn">55</span> &minus; <span class="inn">5'+TX("<i>x</i>")+"</span> = 100"],
+  say:"Multiply the 5 through the bracket: 5 &times; 11 = 55, and 5 &times; "+TX("<i>x</i>")+" = 5"+TX("<i>x</i>")+".",
+  why:"Mind the minus &mdash; 5 times &minus;"+TX("<i>x</i>")+" is &minus;5"+TX("<i>x</i>")+"."},
+ {eq:['<span class="inn">15'+TX("<i>x</i>")+"</span> + 55 = 100"],
+  say:"Collect the two "+TX("<i>x</i>")+" terms: 20"+TX("<i>x</i>")+" &minus; 5"+TX("<i>x</i>")+" = 15"+TX("<i>x</i>")+".",
+  why:"They are like terms &mdash; both count "+TX("<i>x</i>")+"s &mdash; so they combine."},
+ {eq:["15"+TX("<i>x</i>")+' = <span class="inn">45</span>'],
+  say:"Take 55 off <b>both</b> sides: 100 &minus; 55 = 45.",
+  why:"Whatever you do to one side you do to the other, or it stops being true."},
+ {eq:[TX("<i>x</i>")+' = <span class="inn">3</span>'],
+  say:"Divide both sides by 15.",
+  why:"Three $20 bills, if this was the wallet."},
+ {eq:[TY("<i>y</i>")+' = 11 &minus; 3 = <span class="inn">8</span>'],
+  say:"Put "+TX("<i>x</i>")+" = 3 back into the line we rearranged near the top.",
+  why:"Never stop at one letter &mdash; the question asked for both."},
+ {eq:['<span class="hl">'+TX("<i>x</i>")+" = 3, &nbsp;"+TY("<i>y</i>")+" = 8</span>"],
+  say:"Check in <b>both</b> original lines: 3 + 8 = 11 &#10004; &nbsp; and &nbsp; 20(3) + 5(8) = 60 + 40 = 100 &#10004;",
+  why:"A pair that fits only one line is not a solution of the system."}]},
+
+{id:"eli", name:"Elimination", lead:"Use it when the same letter has the <b>same number</b> in front of it in both lines.",
+ sys:"2<i>x</i> + 3<i>y</i> = 24 &nbsp;and&nbsp; 2<i>x</i> + <i>y</i> = 12",
+ lines:[
+ {eq:['<span class="hl">2'+TX("<i>x</i>")+"</span> + 3"+TY("<i>y</i>")+" = 24", '<span class="hl">2'+TX("<i>x</i>")+"</span> + "+TY("<i>y</i>")+" = 12"],
+  say:"The system we were given.",
+  why:"Neither letter is sitting on its own, so rearranging would bring fractions. Look down the columns instead: both lines start with exactly <b>2"+TX("<i>x</i>")+"</b>."},
+ {eq:["(2"+TX("<i>x</i>")+" + 3"+TY("<i>y</i>")+") &minus; (2"+TX("<i>x</i>")+" + "+TY("<i>y</i>")+") = 24 &minus; 12"],
+  say:"Subtract the second line from the first &mdash; left side from left side, right side from right side.",
+  why:"<b>This is why elimination is the quick road here.</b> Both lines are true, so taking one true statement from another leaves something true."},
+ {eq:['<span class="gone">2'+TX("<i>x</i>")+" &minus; 2"+TX("<i>x</i>")+"</span> + 3"+TY("<i>y</i>")+" &minus; "+TY("<i>y</i>")+" = 12"],
+  say:"The two 2"+TX("<i>x</i>")+" terms cancel: 2"+TX("<i>x</i>")+" &minus; 2"+TX("<i>x</i>")+" = 0.",
+  why:"That is what <i>eliminate</i> means &mdash; make a letter vanish."},
+ {eq:['<span class="inn">2'+TY("<i>y</i>")+"</span> = 12"],
+  say:"What is left: 3"+TY("<i>y</i>")+" &minus; "+TY("<i>y</i>")+" = 2"+TY("<i>y</i>")+", and 24 &minus; 12 = 12.",
+  why:"One line, one unknown &mdash; exactly what we were after."},
+ {eq:[TY("<i>y</i>")+' = <span class="inn">6</span>'],
+  say:"Divide both sides by 2.",
+  why:""},
+ {eq:["2"+TX("<i>x</i>")+' + <span class="inn">6</span> = 12'],
+  say:"Put "+TY("<i>y</i>")+" = 6 into the <i>simpler</i> of the two original lines.",
+  why:"Always choose the easier line for this &mdash; fewer chances to slip."},
+ {eq:["2"+TX("<i>x</i>")+' = <span class="inn">6</span>'],
+  say:"Take 6 off both sides.",
+  why:""},
+ {eq:[TX("<i>x</i>")+' = <span class="inn">3</span>'],
+  say:"Divide both sides by 2.",
+  why:""},
+ {eq:['<span class="hl">'+TX("<i>x</i>")+" = 3, &nbsp;"+TY("<i>y</i>")+" = 6</span>"],
+  say:"Check in <b>both</b> original lines: 2(3) + 3(6) = 6 + 18 = 24 &#10004; &nbsp; and &nbsp; 2(3) + 6 = 12 &#10004;",
+  why:"Both fit, so this really is the solution."}]}
+];
+
+var TCSS=".tw{max-width:960px}"
++".tpick{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 14px}"
++".tpick button{background:#f5f6f8;border:1.5px solid #dfe2e8;border-radius:999px;padding:9px 20px;font-weight:700;min-height:44px}"
++".tpick button.on{background:#1c1f26;color:#fff;border-color:#1c1f26}"
++".tlead{background:#f3f7fe;border:1px solid #cfe0f7;border-left:4px solid #0b5fc4;border-radius:0 10px 10px 0;padding:11px 15px;margin:0 0 12px;font-size:16.5px}"
++".tsys{text-align:center;font:600 21px/1.5 'STIX Two Text',Georgia,serif;color:#4a5160;margin:0 0 10px}"
++".tstack{background:#fff;border:1px solid #dfe2e8;border-radius:16px;overflow:hidden}"
++".trow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;padding:14px 18px 15px;border-top:1px solid #eef0f4;position:relative}"
++".trow:first-child{border-top:0}"
++".trow::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}"
++".trow.cur{background:#fbfdff}.trow.cur::before{background:#0b5fc4}"
++".trow.cur{animation:trin .4s ease}"
++"@keyframes trin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}"
++".trow.old .teq{opacity:.82}.trow.old .tnote{opacity:.7}"
++".tnum{position:absolute;left:-0px;top:14px;width:0;height:0}"
++".teq{font:600 27px/1.55 'STIX Two Text',Georgia,serif}"
++".teq div{white-space:nowrap;overflow-wrap:normal}"
++".tx{color:#0b5fc4}.ty{color:#c2410c}"
++".teq .hl{background:#fff3c4;border-radius:7px;padding:1px 6px;box-shadow:0 0 0 2px #f0dd94}"
++".trow.cur .teq .hl{animation:tpulse 1.1s ease-in-out infinite alternate}"
++"@keyframes tpulse{from{box-shadow:0 0 0 2px #f0dd94}to{box-shadow:0 0 0 5px #fdeec0}}"
++".teq .inn{display:inline-block}"
++".trow.cur .teq .inn{animation:tpop .45s cubic-bezier(.2,1.5,.4,1)}"
++"@keyframes tpop{from{opacity:0;transform:scale(.55) translateY(-9px)}to{opacity:1;transform:none}}"
++".teq .gone{position:relative;opacity:.45}"
++".teq .gone::after{content:'';position:absolute;left:-2%;right:-2%;top:52%;height:3px;background:#b42318;border-radius:2px;transform-origin:left}"
++".trow.cur .teq .gone::after{animation:tstrike .5s ease forwards}"
++"@keyframes tstrike{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
++".tnote{font-size:15.5px;padding-top:7px;border-left:1px dashed #e3e6ec;padding-left:18px}"
++".tnote .sy{margin:0}"
++".tnote .why{margin:8px 0 0;background:#f8f5fd;border:1px solid #e0cff5;border-radius:8px;padding:8px 11px;font-size:14.5px}"
++".tnote .why b.k{display:block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7b3fae;margin-bottom:4px}"
++".tctl{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:13px}"
++".tctl button{background:#fff;border:1px solid #dfe2e8;border-radius:9px;padding:10px 17px;font-weight:600;min-height:44px}"
++".tctl #tPlay{background:#0b5fc4;color:#fff;border-color:#0b5fc4;min-width:116px}"
++".tctl button:disabled{opacity:.35;cursor:default}"
++".tstep{margin-left:auto;font:600 13px/1 Inter,system-ui,sans-serif;color:#4a5160;font-variant-numeric:tabular-nums}"
++".tbarp{height:6px;background:#eceef2;border-radius:999px;overflow:hidden;margin-top:11px}"
++".tbarp div{height:100%;width:0;background:#0b5fc4;border-radius:999px;transition:width .3s}"
++".tsum{background:#fff;border:1px solid #dfe2e8;border-radius:14px;padding:15px 17px;margin-top:20px}"
++".tsum h3{font-size:20px;margin-bottom:8px}"
++".tsum ul{margin:0;padding-left:20px;display:grid;gap:9px;font-size:16px}"
++".tsum .pill{display:inline-block;border-radius:999px;padding:3px 10px;font:700 13px/1.5 Inter,system-ui,sans-serif}"
++".tsum .ps{background:#e4eefb;color:#0b5fc4}.tsum .pe{background:#fdece2;color:#c2410c}"
++".tfin{margin-top:12px;background:#f5f6f8;border:1px solid #dfe2e8;border-radius:10px;padding:11px 14px;font-size:15.5px}"
++".tfin .m{font-family:'STIX Two Text',Georgia,serif;font-size:1.08em}"
++".trep{width:100%;border-collapse:collapse;margin:8px 0 2px}"
++".trep th,.trep td{border:1px solid #e6e9ee;padding:8px 11px;text-align:left;font-size:15px;vertical-align:top}"
++".trep th{background:#f5f6f8;font:600 11.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a5160}"
++".trep td.m{font-family:'STIX Two Text',Georgia,serif;font-size:17px;white-space:nowrap}"
++".trep tbody tr:nth-child(even){background:#fbfcfd}"
++".aside{color:#4a5160;font-size:15px}"
++"@media(max-width:860px){.trep,.trep tbody,.trep tr,.trep td{display:block;width:100%}.trep thead{display:none}.trep td{border-top:0}.trep tr{border-top:1px solid #e6e9ee;padding:4px 0}.trow{grid-template-columns:1fr;gap:8px}.tnote{border-left:0;padding-left:0;border-top:1px dashed #e3e6ec;padding-top:9px}.teq{font-size:22px}}"
++"@media print{.tctl,.tpick{display:none!important}.trow.old .teq,.trow.old .tnote{opacity:1}}";
+
+var TS={i:0,s:0,timer:null};
+function a1Teach(){
+ var host=document.getElementById("teachHost");if(!host)return;
+ host.innerHTML='<div class="tw">'
+ +'<div class="tpick" id="tPick"></div>'
+ +'<p class="tlead" id="tLead"></p><p class="tsys" id="tSys"></p>'
+ +'<div class="tstack" id="tStack"></div>'
+ +'<div class="tctl"><button type="button" id="tBack">&#9664; Back</button>'
+ +'<button type="button" id="tPlay">&#9654; Play</button>'
+ +'<button type="button" id="tFwd">Next line &#9654;</button>'
+ +'<button type="button" id="tRe">Restart</button><span class="tstep" id="tStep"></span></div>'
+ +'<div class="tbarp"><div id="tBar"></div></div>'
+ +'<div id="tExtra"></div>'
+ +'<div class="tsum" id="tSum"><h3>So which one do I use?</h3><ul>'
+ +'<li><span class="pill ps">Substitution</span> when a letter has a <b>1</b> in front of it somewhere &mdash; you can get it on its own with no fractions.</li>'
+ +'<li><span class="pill pe">Elimination</span> when the same letter has the <b>same number</b> (or opposite numbers) in front of it in both lines &mdash; subtract, or add, and it vanishes.</li>'
+ +'<li>Either one works on any system. These are just the quicker roads.</li></ul>'
+ +'<div class="tfin"><b>And if neither looks easy?</b> Make them match. For <span class="m">3<i>x</i> + 2<i>y</i> = 16</span> and <span class="m">5<i>x</i> + 4<i>y</i> = 30</span>, double the first line to get <span class="m">6<i>x</i> + 4<i>y</i> = 32</span>. Now both have <span class="m">4<i>y</i></span>, so subtracting gives <span class="m"><i>x</i> = 2</span>, and then <span class="m"><i>y</i> = 5</span>.</div>'
+ +'</div></div>';
+ var $i=function(id){return document.getElementById(id);};
+
+ function pick(){
+  $i("tPick").innerHTML=TEACH.map(function(t,k){
+   return '<button type="button" data-k="'+k+'" class="'+(k===TS.i?"on":"")+'">'+t.name+'</button>';}).join("");
+  $$("#tPick button").forEach(function(b){b.addEventListener("click",function(){
+    stop();TS.i=+b.getAttribute("data-k");TS.s=0;render(true);});});}
+
+ function render(reset){
+  var t=TEACH[TS.i];
+  pick();
+  $i("tLead").innerHTML=t.lead;
+  $i("tSys").innerHTML="Solve &nbsp;"+t.sys;
+  var out="";
+  for(var k=0;k<=TS.s;k++){
+   var L=t.lines[k];
+   out+='<div class="trow '+(k===TS.s?"cur":"old")+'" id="trow'+k+'">'
+    +'<div class="teq">'+L.eq.map(function(e){return "<div>"+e+"</div>";}).join("")+'</div>'
+    +'<div class="tnote"><p class="sy">'+L.say+'</p>'
+    +(L.why?'<div class="why"><b class="k">Why</b>'+L.why+'</div>':'')
+    +'</div></div>';}
+  $i("tStack").innerHTML=out;
+  $i("tExtra").innerHTML=t.extra||"";
+  $i("tSum").style.display=(t.id==="read")?"none":"";
+  $i("tStep").textContent="Line "+(TS.s+1)+" of "+t.lines.length;
+  $i("tBar").style.width=((TS.s+1)/t.lines.length*100).toFixed(1)+"%";
+  $i("tBack").disabled=(TS.s===0);$i("tFwd").disabled=(TS.s===t.lines.length-1);
+  if(TS.s===t.lines.length-1)stop();
+  if(!reset&&TS.s>0){var r=$i("trow"+TS.s);
+   if(r&&r.scrollIntoView)r.scrollIntoView({behavior:"smooth",block:"nearest"});}}
+
+ function step(d){var t=TEACH[TS.i];TS.s=Math.max(0,Math.min(t.lines.length-1,TS.s+d));render();}
+ function stop(){if(TS.timer){clearInterval(TS.timer);TS.timer=null;}var b=$i("tPlay");if(b)b.innerHTML="&#9654; Play";}
+ function play(){
+  if(TS.timer){stop();return;}
+  if(TS.s===TEACH[TS.i].lines.length-1){TS.s=0;render(true);}
+  $i("tPlay").innerHTML="&#10073;&#10073; Pause";
+  TS.timer=setInterval(function(){
+   if(TS.s>=TEACH[TS.i].lines.length-1){stop();return;}
+   TS.s++;render();},3600);}
+ $i("tBack").addEventListener("click",function(){stop();step(-1);});
+ $i("tFwd").addEventListener("click",function(){stop();step(1);});
+ $i("tRe").addEventListener("click",function(){stop();TS.s=0;render(true);});
+ $i("tPlay").addEventListener("click",play);
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible")stop();});
+ render(true);
+}
+
+
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+window.addEventListener("DOMContentLoaded",function(){
+ var st=document.createElement("style");st.textContent=TCSS;document.head.appendChild(st);
+ a1Teach();
+});
+
+</script>
+</body></html>
